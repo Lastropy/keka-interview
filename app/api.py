@@ -2,37 +2,18 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Response
 
-from app.deps import get_item_service
-from app.schemas import ChangeStatusRequest, CreateItemRequest, ItemResponse
-from app.service import ItemService
+from app.deps import get_alert_service
+from app.schemas import CreateAlertRequest, AlertResponse
+from app.service import AlertService
 
-router = APIRouter(prefix="/items", tags=["items"])
-
-
-@router.post("", status_code=201, response_model=ItemResponse)
-def create_item(req: CreateItemRequest, service: ItemService = Depends(get_item_service)):
-    return ItemResponse.from_domain(service.create(req.name))
+router = APIRouter(prefix="")
 
 
-@router.get("/{item_id}", response_model=ItemResponse)
-def get_item(item_id: str, service: ItemService = Depends(get_item_service)):
-    return ItemResponse.from_domain(service.get(item_id))
+@router.post("/alert", status_code=201, response_model=AlertResponse)
+def create_alert(req: CreateAlertRequest, service: AlertService = Depends(get_alert_service)):
+    return AlertResponse.from_domain(service.create_alert(req))
 
 
-@router.get("", response_model=list[ItemResponse])
-def list_items(name: Optional[str] = None, service: ItemService = Depends(get_item_service)):
-    # Filters are query parameters: GET /items?name=x
-    return [ItemResponse.from_domain(i) for i in service.list(name)]
-
-
-@router.patch("/{item_id}/status", response_model=ItemResponse)
-def change_status(
-    item_id: str, req: ChangeStatusRequest, service: ItemService = Depends(get_item_service)
-):
-    return ItemResponse.from_domain(service.change_status(item_id, req.status))
-
-
-@router.delete("/{item_id}", status_code=204)
-def delete_item(item_id: str, service: ItemService = Depends(get_item_service)):
-    service.delete(item_id)
-    return Response(status_code=204)  # 204 = success, no body
+@router.get("/incidents", response_model=AlertResponse)
+def get_alert(alert_id: str, service: AlertService = Depends(get_alert_service)):
+    return AlertResponse.from_domain(service.get(alert_id))
